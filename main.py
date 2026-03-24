@@ -13,9 +13,17 @@ app.add_middleware(
 )
 
 class ModelInput(BaseModel):
-    serum_creatinine: float
-    ejection_fraction: int
     age: int
+    anaemia: int                   # 0 = No, 1 = Yes
+    creatinine_phosphokinase: int
+    diabetes: int                  # 0 = No, 1 = Yes
+    ejection_fraction: int
+    high_blood_pressure: int       # 0 = No, 1 = Yes
+    platelets: float
+    serum_creatinine: float
+    serum_sodium: int
+    sex: int                       # 0 = Female, 1 = Male
+    smoking: int                   # 0 = No, 1 = Yes
 
 model = pickle.load(open("randomforest.sav", "rb"))
 
@@ -26,9 +34,17 @@ def root():
 @app.post("/Heart_failure_survival")
 def predict(data: ModelInput):
     input_list = [
-        data.serum_creatinine,
+        data.age,
+        data.anaemia,
+        data.creatinine_phosphokinase,
+        data.diabetes,
         data.ejection_fraction,
-        data.age
+        data.high_blood_pressure,
+        data.platelets,
+        data.serum_creatinine,
+        data.serum_sodium,
+        data.sex,
+        data.smoking,
     ]
     prediction = model.predict([input_list])
     if prediction[0] == 0:
