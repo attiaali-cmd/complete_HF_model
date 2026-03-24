@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CardioPredict — Heart Failure Survival</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --card: #181c27;
+      --border: rgba(255,255,255,0.07);
+      --accent: #e05c5c;
+      --accent2: #f4a26a;
+      --text: #edeaf4;
+      --muted: #7c8099;
+      --green: #4ecb8d;
+      --red: #e05c5c;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+    }
+
+    /* Ambient background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(ellipse, rgba(224,92,92,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; width: 100%; max-width: 680px; }
+
+    /* Header */
+    header { text-align: center; margin-bottom: 48px; }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(224,92,92,0.35);
+    }
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 10px;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    /* Form card */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      backdrop-filter: blur(20px);
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    input[type="number"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(224,92,92,0.15);
+    }
+    input[type="number"]::placeholder { color: #3e4258; }
+
+    /* Yes/No toggle */
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-group input[type="radio"] { display: none; }
+    .toggle-group label {
+      flex: 1;
+      text-align: center;
+      padding: 11px 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .toggle-group input[type="radio"]:checked + label {
+      background: rgba(224,92,92,0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .section-gap { margin-top: 32px; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      margin-top: 36px;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(224,92,92,0.3);
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 12px 40px rgba(224,92,92,0.4); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Result */
+    .result-box {
+      margin-top: 24px;
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: none;
+      align-items: center;
+      gap: 18px;
+      animation: slideUp 0.4s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-box.survive {
+      background: rgba(78,203,141,0.1);
+      border: 1px solid rgba(78,203,141,0.3);
+    }
+    .result-box.not-survive {
+      background: rgba(224,92,92,0.1);
+      border: 1px solid rgba(224,92,92,0.3);
+    }
+    .result-icon { font-size: 2.2rem; flex-shrink: 0; }
+    .result-text h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+    .result-text p { font-size: 0.85rem; color: var(--muted); }
+    .survive .result-text h3 { color: var(--green); }
+    .not-survive .result-text h3 { color: var(--red); }
+
+    /* Loading */
+    .spinner {
+      display: none;
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hint */
+    .hint { font-size: 0.75rem; color: #3e4258; margin-top: 4px; }
+
+    select option { background: #181c27; }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="logo-icon">🫀</div>
+    <h1>CardioPredict</h1>
+    <p class="subtitle">Heart Failure Survival Analysis · Powered by Random Forest</p>
+  </header>
+
+  <div class="form-card">
+    <form id="predForm">
+
+      <!-- BASIC INFO -->
+      <div class="section-label">Patient Information</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Age (years)</label>
+          <input type="number" id="age" placeholder="e.g. 60" min="1" max="120" required/>
+        </div>
+        <div class="field">
+          <label>Sex</label>
+          <select id="sex" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">Female</option>
+            <option value="1">Male</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CLINICAL MEASUREMENTS -->
+      <div class="section-label section-gap">Clinical Measurements</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Ejection Fraction (%)</label>
+          <input type="number" id="ejection_fraction" placeholder="e.g. 38" min="1" max="100" required/>
+          <span class="hint">Percentage of blood leaving the heart</span>
+        </div>
+        <div class="field">
+          <label>Serum Creatinine (mg/dL)</label>
+          <input type="number" id="serum_creatinine" placeholder="e.g. 1.2" step="0.1" min="0" required/>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Serum Sodium (mEq/L)</label>
+          <input type="number" id="serum_sodium" placeholder="e.g. 137" min="100" max="160" required/>
+        </div>
+        <div class="field">
+          <label>Creatinine Phosphokinase (mcg/L)</label>
+          <input type="number" id="creatinine_phosphokinase" placeholder="e.g. 250" min="0" required/>
+        </div>
+      </div>
+      <div class="grid-1">
+        <div class="field">
+          <label>Platelets (kiloplatelets/mL)</label>
+          <input type="number" id="platelets" placeholder="e.g. 265000" step="1000" min="0" required/>
+        </div>
+      </div>
+
+      <!-- MEDICAL HISTORY -->
+      <div class="section-label section-gap">Medical History</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Do you have Anaemia?</label>
+          <div class="toggle-group">
+            <input type="radio" name="anaemia" id="anaemia_yes" value="1"/>
+            <label for="anaemia_yes">Yes</label>
+            <input type="radio" name="anaemia" id="anaemia_no" value="0"/>
+            <label for="anaemia_no">No</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Do you have Diabetes?</label>
+          <div class="toggle-group">
+            <input type="radio" name="diabetes" id="diabetes_yes" value="1"/>
+            <label for="diabetes_yes">Yes</label>
+            <input type="radio" name="diabetes" id="diabetes_no" value="0"/>
+            <label for="diabetes_no">No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Do you have Hypertension?</label>
+          <div class="toggle-group">
+            <input type="radio" name="high_blood_pressure" id="hbp_yes" value="1"/>
+            <label for="hbp_yes">Yes</label>
+            <input type="radio" name="high_blood_pressure" id="hbp_no" value="0"/>
+            <label for="hbp_no">No</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Do you Smoke?</label>
+          <div class="toggle-group">
+            <input type="radio" name="smoking" id="smoking_yes" value="1"/>
+            <label for="smoking_yes">Yes</label>
+            <input type="radio" name="smoking" id="smoking_no" value="0"/>
+            <label for="smoking_no">No</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span id="btnText">Run Assessment</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+    </form>
+
+    <!-- Result -->
+    <div class="result-box" id="resultBox">
+      <div class="result-icon" id="resultIcon"></div>
+      <div class="result-text">
+        <h3 id="resultTitle"></h3>
+        <p id="resultSub"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://127.0.0.1:8000/Heart_failure_survival";
+
+  document.getElementById("predForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const getRadio = (name) => {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? parseInt(el.value) : null;
+    };
+
+    const anaemia = getRadio("anaemia");
+    const diabetes = getRadio("diabetes");
+    const high_blood_pressure = getRadio("high_blood_pressure");
+    const smoking = getRadio("smoking");
+
+    if ([anaemia, diabetes, high_blood_pressure, smoking].includes(null)) {
+      alert("Please answer all Yes/No questions.");
+      return;
+    }
+
+    const payload = {
+      age:                        parseInt(document.getElementById("age").value),
+      anaemia,
+      creatinine_phosphokinase:   parseInt(document.getElementById("creatinine_phosphokinase").value),
+      diabetes,
+      ejection_fraction:          parseInt(document.getElementById("ejection_fraction").value),
+      high_blood_pressure,
+      platelets:                  parseFloat(document.getElementById("platelets").value),
+      serum_creatinine:           parseFloat(document.getElementById("serum_creatinine").value),
+      serum_sodium:               parseInt(document.getElementById("serum_sodium").value),
+      sex:                        parseInt(document.getElementById("sex").value),
+      smoking,
+    };
+
+    const btn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const spinner = document.getElementById("spinner");
+    const resultBox = document.getElementById("resultBox");
+
+    btn.disabled = true;
+    btnText.style.display = "none";
+    spinner.style.display = "block";
+    resultBox.style.display = "none";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) throw new Error("Server error: " + res.status);
+
+      const data = await res.json();
+      const survive = data.result === "Will Survive";
+
+      resultBox.className = "result-box " + (survive ? "survive" : "not-survive");
+      document.getElementById("resultIcon").textContent = survive ? "💚" : "⚠️";
+      document.getElementById("resultTitle").textContent = data.result;
+      document.getElementById("resultSub").textContent = survive
+        ? "Based on the provided clinical indicators, survival is predicted."
+        : "Based on the provided clinical indicators, risk of non-survival is predicted. Please consult a physician.";
+
+      resultBox.style.display = "flex";
+    } catch (err) {
+      alert("Error connecting to the API. Make sure your FastAPI server is running.\n\n" + err.message);
+    } finally {
+      btn.disabled = false;
+      btnText.style.display = "block";
+      spinner.style.display = "none";
+    }
+  });
+</script>
+</body>
+</html>
